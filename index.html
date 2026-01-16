@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 長野白馬滑雪手冊</title>
+    <!-- 引入 Tailwind CSS (樣式) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Babel (讓瀏覽器看懂 React) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 設定 Tailwind 字型 -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        
+        /* 自定義捲軸樣式 (讓手機體驗更好) */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* 避免 iOS 點擊閃爍 */
+        * { -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- React 應用程式的掛載點 -->
+    <div id="root"></div>
+
+    <!-- React 程式碼邏輯 -->
+    <script type="text/babel" data-type="module">
+        // 從 CDN 引入 React 和圖示庫
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+        import { 
+          Plane, MapPin, Calendar, Hotel, Car, Snowflake, 
+          Wallet, Clock, ChevronDown, ChevronUp, Info, 
+          ExternalLink, Train 
+        } from 'https://esm.sh/lucide-react@0.263.1';
+
+        // 行程資料
+        const itineraryData = [
+          {
+            day: 1,
+            date: "2026/02/21 (六)",
+            title: "抵達東京",
+            location: "東京大手町",
+            highlight: "抵達日本 / 市區移動",
+            details: [
+              { time: "12:35", event: "TPE 起飛 (CI104)", icon: <Plane className="w-4 h-4 text-blue-500" /> },
+              { time: "16:35", event: "抵達 NRT 成田機場", icon: <MapPin className="w-4 h-4 text-red-500" /> },
+              { time: "傍晚", event: "搭乘 Skyliner 前往東京市區", icon: <Train className="w-4 h-4 text-green-500" /> },
+              { time: "晚上", event: "入住 Villa Fontaine", icon: <Hotel className="w-4 h-4 text-purple-500" /> },
+            ],
+            stay: "東京大手町 Villa Fontaine"
+          },
+          {
+            day: 2,
+            date: "2026/02/22 (日)",
+            title: "前往雪國",
+            location: "長野白馬",
+            highlight: "新幹線 / 租車 / 領雪具",
+            details: [
+              { time: "12:24", event: "搭乘新幹線前往長野", icon: <Train className="w-4 h-4 text-green-500" /> },
+              { time: "13:53", event: "抵達長野站", icon: <MapPin className="w-4 h-4 text-red-500" /> },
+              { time: "14:30", event: "Toyota Rent 取車 (4WD)", icon: <Car className="w-4 h-4 text-orange-500" /> },
+              { time: "17:00", event: "梅池 Woody rental 領雪具", icon: <Snowflake className="w-4 h-4 text-cyan-500" /> },
+              { time: "晚上", event: "入住 Kudo's Lodge", icon: <Hotel className="w-4 h-4 text-purple-500" /> },
+            ],
+            stay: "Kudo's Lodge"
+          },
+          {
+            day: 3,
+            date: "2026/02/23 (一)",
+            title: "滑雪 Day 1",
+            location: "梅池/岩岳",
+            highlight: "首滑暖身",
+            details: [
+              { time: "全日", event: "梅池 / 岩岳 滑雪場", icon: <Snowflake className="w-4 h-4 text-cyan-500" /> },
+              { time: "晚上", event: "自由覓食 / 休息", icon: <Clock className="w-4 h-4 text-gray-500" /> },
+            ],
+            stay: "Kudo's Lodge"
+          },
+          {
+            day: 4,
+            date: "2026/02/24 (二)",
+            title: "滑雪 Day 2",
+            location: "岩岳",
+            highlight: "岩岳美景 / 燒肉晚餐",
+            details: [
+              { time: "上午", event: "岩岳滑雪 / THE CITY BAKERY", icon: <Snowflake className="w-4 h-4 text-cyan-500" /> },
+              { time: "18:30", event: "Yakiniku Gyu Zanmai 燒肉", icon: <Info className="w-4 h-4 text-yellow-500" /> },
+            ],
+            stay: "Kudo's Lodge"
+          },
+          {
+            day: 5,
+            date: "2026/02/25 (三)",
+            title: "滑雪 Day 3",
+            location: "梅池",
+            highlight: "精進技術 (教練課)",
+            details: [
+              { time: "全日", event: "梅池高原滑雪場", icon: <Snowflake className="w-4 h-4 text-cyan-500" /> },
+              { time: "時段待定", event: "ROSS Ski School 教練課", icon: <Info className="w-4 h-4 text-blue-500" /> },
+            ],
+            stay: "Kudo's Lodge"
+          },
+          {
+            day: 6,
+            date: "2026/02/26 (四)",
+            title: "滑雪 Day 4",
+            location: "梅池/岩岳",
+            highlight: "最後衝刺 / 還雪具",
+            details: [
+              { time: "白天", event: "盡情滑雪", icon: <Snowflake className="w-4 h-4 text-cyan-500" /> },
+              { time: "17:30", event: "前至 Woody rental 還雪具", icon: <Clock className="w-4 h-4 text-red-500" /> },
+            ],
+            stay: "Kudo's Lodge"
+          },
+          {
+            day: 7,
+            date: "2026/02/27 (五)",
+            title: "返回東京",
+            location: "上野",
+            highlight: "還車 / 移動日",
+            details: [
+              { time: "10:00", event: "退房 / 開車回長野", icon: <Car className="w-4 h-4 text-orange-500" /> },
+              { time: "下午", event: "長野還車 / 搭新幹線回東京", icon: <Train className="w-4 h-4 text-green-500" /> },
+              { time: "晚上", event: "入住上野御徒町 / 市區採買", icon: <Hotel className="w-4 h-4 text-purple-500" /> },
+            ],
+            stay: "相鐵 FRESA INN 上野御徒町"
+          },
+          {
+            day: 8,
+            date: "2026/02/28 (六)",
+            title: "返台",
+            location: "成田機場",
+            highlight: "Skyliner / 回家",
+            details: [
+              { time: "早上", event: "上野最後補貨", icon: <Clock className="w-4 h-4 text-gray-500" /> },
+              { time: "14:00", event: "搭乘 Skyliner 前往成田", icon: <Train className="w-4 h-4 text-green-500" /> },
+              { time: "17:45", event: "NRT 起飛 (CI105)", icon: <Plane className="w-4 h-4 text-blue-500" /> },
+              { time: "20:55", event: "抵達 TPE", icon: <MapPin className="w-4 h-4 text-red-500" /> },
+            ],
+            stay: "溫暖的家"
+          }
+        ];
+
+        const budgetItems = [
+          { item: "Kudo's Lodge 住宿", cost: 354240, currency: "JPY", note: "總價" },
+          { item: "Toyota Rent (4WD)", cost: 105600, currency: "JPY", note: "總價" },
+          { item: "雪具租借", cost: 13280, currency: "JPY", note: "人均約 12,160 - 14,400" },
+          { item: "新幹線 (來回)", cost: 3500, currency: "TWD", note: "人均預估" },
+          { item: "Skyliner (來回)", cost: 1000, currency: "TWD", note: "人均預估" },
+          { item: "纜車票", cost: 5000, currency: "TWD", note: "已購買" },
+          { item: "教練課 (ROSS)", cost: 19160, currency: "TWD", note: "總價 (已付訂 9580)" },
+        ];
+
+        function App() {
+          const [activeTab, setActiveTab] = useState('itinerary');
+          const [expandedDay, setExpandedDay] = useState(null);
+          const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0 });
+
+          // 倒數計時邏輯
+          useEffect(() => {
+            const targetDate = new Date("2026-02-21T00:00:00");
+            
+            const calculateTimeLeft = () => {
+              const now = new Date();
+              const difference = targetDate - now;
+              
+              if (difference > 0) {
+                setTimeLeft({
+                  days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+                  hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+                });
+              }
+            };
+
+            calculateTimeLeft();
+            const timer = setInterval(calculateTimeLeft, 3600000); // 每小時更新
+            return () => clearInterval(timer);
+          }, []);
+
+          const toggleDay = (day) => {
+            if (expandedDay === day) {
+              setExpandedDay(null);
+            } else {
+              setExpandedDay(day);
+            }
+          };
+
+          const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-US').format(amount);
+          };
+
+          return (
+            <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-20">
+              {/* Hero Section */}
+              <div className="relative h-64 bg-slate-900 overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1551524559-8af4e6624178?q=80&w=2626&auto=format&fit=crop" 
+                  alt="Hakuba Snow" 
+                  className="absolute inset-0 w-full h-full object-cover opacity-60"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                <div className="absolute bottom-0 left-0 p-6 w-full text-white">
+                  <div className="flex items-center space-x-2 text-blue-300 mb-2 font-medium tracking-wider text-sm">
+                    <span className="bg-blue-600/30 backdrop-blur-sm px-2 py-1 rounded border border-blue-400/30">HAKUBA 2026</span>
+                    <span>2/21 - 2/28</span>
+                  </div>
+                  <h1 className="text-3xl font-bold mb-1 shadow-black drop-shadow-lg">長野白馬滑雪之旅</h1>
+                  <p className="text-slate-300 text-sm flex items-center">
+                    <Clock className="w-4 h-4 mr-1" /> 
+                    距離出發還有 {timeLeft.days} 天 {timeLeft.hours} 小時
+                  </p>
+                </div>
+              </div>
+
+              {/* Navigation Tabs */}
+              <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm px-4 py-2 flex justify-between items-center border-b border-slate-100">
+                <div className="flex space-x-1 w-full p-1 bg-slate-100 rounded-lg">
+                  {['itinerary', 'info', 'budget'].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`flex-1 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
+                        activeTab === tab 
+                          ? 'bg-white text-blue-600 shadow-sm' 
+                          : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      {tab === 'itinerary' && '行程表'}
+                      {tab === 'info' && '航班/資訊'}
+                      {tab === 'budget' && '預算表'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Content Area */}
+              <div className="p-4 max-w-md mx-auto">
+                
+                {/* Itinerary Tab */}
+                {activeTab === 'itinerary' && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    {itineraryData.map((item) => (
+                      <div key={item.day} className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div 
+                          className="p-4 flex items-center justify-between cursor-pointer active:bg-slate-50 transition-colors"
+                          onClick={() => toggleDay(item.day)}
+                        >
+                          <div className="flex items-center space-x-4">
+                            <div className="flex flex-col items-center justify-center w-12 h-12 bg-blue-50 rounded-lg text-blue-600">
+                              <span className="text-xs font-bold uppercase">Day</span>
+                              <span className="text-xl font-bold leading-none">{item.day}</span>
+                            </div>
+                            <div>
+                              <h3 className="font-bold text-slate-800">{item.title}</h3>
+                              <p className="text-xs text-slate-500">{item.date}</p>
+                            </div>
+                          </div>
+                          <div className="text-slate-400">
+                            {expandedDay === item.day ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                          </div>
+                        </div>
+
+                        {/* Expanded Details */}
+                        {(expandedDay === item.day) && (
+                          <div className="px-4 pb-4 pt-0 bg-white">
+                            <div className="pl-6 ml-6 border-l-2 border-slate-100 space-y-6 pt-2">
+                              {item.details.map((detail, idx) => (
+                                <div key={idx} className="relative">
+                                  <div className="absolute -left-[31px] bg-white p-1 rounded-full border border-slate-200">
+                                    {detail.icon}
+                                  </div>
+                                  <p className="text-xs text-blue-500 font-semibold mb-0.5">{detail.time}</p>
+                                  <p className="text-sm text-slate-700">{detail.event}</p>
+                                </div>
+                              ))}
+                            </div>
+                            
+                            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs text-slate-500">
+                              <Hotel className="w-3 h-3 mr-1" />
+                              住宿：{item.stay}
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Collapsed Preview */}
+                        {expandedDay !== item.day && (
+                          <div className="px-4 pb-3 pt-0">
+                            <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                              {item.location}
+                            </div>
+                            <span className="text-xs text-slate-400 ml-2 border-l border-slate-200 pl-2">
+                              {item.highlight}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Info Tab */}
+                {activeTab === 'info' && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    {/* Flight Card */}
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                      <h3 className="flex items-center text-lg font-bold mb-4 text-slate-800">
+                        <Plane className="w-5 h-5 mr-2 text-blue-500" /> 航班資訊
+                      </h3>
+                      <div className="space-y-4">
+                        <div className="relative pl-4 border-l-2 border-blue-200">
+                          <div className="text-xs text-slate-400 mb-1">去程 2/21 (CI104)</div>
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="font-bold text-xl">12:35</span>
+                            <span className="text-xs text-slate-400 px-2">---------</span>
+                            <span className="font-bold text-xl">16:35</span>
+                          </div>
+                          <div className="flex justify-between text-sm font-medium text-slate-600">
+                            <span>TPE 台北</span>
+                            <span>NRT 成田</span>
+                          </div>
+                        </div>
+                        <div className="relative pl-4 border-l-2 border-blue-200">
+                          <div className="text-xs text-slate-400 mb-1">回程 2/28 (CI105)</div>
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="font-bold text-xl">17:45</span>
+                            <span className="text-xs text-slate-400 px-2">---------</span>
+                            <span className="font-bold text-xl">20:55</span>
+                          </div>
+                          <div className="flex justify-between text-sm font-medium text-slate-600">
+                            <span>NRT 成田</span>
+                            <span>TPE 台北</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Accommodation */}
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                      <h3 className="flex items-center text-lg font-bold mb-4 text-slate-800">
+                        <Hotel className="w-5 h-5 mr-2 text-purple-500" /> 住宿清單
+                      </h3>
+                      <ul className="space-y-3">
+                        <li className="p-3 bg-slate-50 rounded-lg">
+                          <span className="block text-sm font-bold text-slate-700">東京大手町 Villa Fontaine</span>
+                          <span className="text-xs text-slate-500">Day 1</span>
+                        </li>
+                        <li className="p-3 bg-slate-50 rounded-lg border-l-4 border-purple-400">
+                          <span className="block text-sm font-bold text-slate-700">Kudo's Lodge</span>
+                          <span className="text-xs text-slate-500">Day 2 - Day 6 (5晚)</span>
+                        </li>
+                        <li className="p-3 bg-slate-50 rounded-lg">
+                          <span className="block text-sm font-bold text-slate-700">相鐵 FRESA INN 上野御徒町</span>
+                          <span className="text-xs text-slate-500">Day 7</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* Rental Info */}
+                     <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                      <h3 className="flex items-center text-lg font-bold mb-4 text-slate-800">
+                        <Car className="w-5 h-5 mr-2 text-orange-500" /> 租車與雪具
+                      </h3>
+                      <div className="space-y-3 text-sm">
+                        <div className="flex justify-between border-b border-slate-100 pb-2">
+                          <span className="text-slate-500">租車公司</span>
+                          <span className="font-medium">Toyota Rent (長野站)</span>
+                        </div>
+                        <div className="flex justify-between border-b border-slate-100 pb-2">
+                          <span className="text-slate-500">車型</span>
+                          <span className="font-medium">4WD 大車</span>
+                        </div>
+                        <div className="flex justify-between pt-1">
+                          <span className="text-slate-500">雪具租借</span>
+                          <span className="font-medium text-right">Woody rental (梅池)<br/><span className="text-xs text-slate-400">17:00 前取/還</span></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Budget Tab */}
+                {activeTab === 'budget' && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                     <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl shadow-lg p-5 text-white">
+                        <h3 className="flex items-center text-lg font-bold mb-2">
+                           <Wallet className="w-5 h-5 mr-2" /> 預算概覽
+                        </h3>
+                        <p className="text-blue-100 text-sm mb-4">以下列出已知主要支出項目</p>
+                     </div>
+
+                     <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <table className="w-full text-sm text-left">
+                          <thead className="bg-slate-50 text-slate-500 font-medium">
+                            <tr>
+                              <th className="px-4 py-3">項目</th>
+                              <th className="px-4 py-3 text-right">金額</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {budgetItems.map((item, idx) => (
+                              <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                                <td className="px-4 py-3">
+                                  <div className="font-medium text-slate-700">{item.item}</div>
+                                  <div className="text-xs text-slate-400">{item.note}</div>
+                                </td>
+                                <td className="px-4 py-3 text-right font-mono">
+                                  <span className={`font-bold ${item.currency === 'JPY' ? 'text-blue-600' : 'text-green-600'}`}>
+                                    {formatCurrency(item.cost)}
+                                  </span>
+                                  <span className="text-xs ml-1 text-slate-400">{item.currency}</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                     </div>
+                     
+                     <div className="p-4 rounded-lg bg-yellow-50 text-yellow-800 text-xs flex items-start">
+                       <Info className="w-4 h-4 mr-2 flex-shrink-0 mt-0.5" />
+                       此表僅包含主要交通、住宿與滑雪費用，尚未包含餐費與個人購物支出。
+                     </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Floating Action Button or Footer */}
+              <div className="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 p-3 text-center text-xs text-slate-400 z-40 safe-area-bottom">
+                Made for Hakuba Trip 2026 ❄️
+              </div>
+            </div>
+          );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
